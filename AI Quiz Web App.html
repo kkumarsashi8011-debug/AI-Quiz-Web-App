@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Artificial Intelligence Quiz</title>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            padding: 20px;
+            color: #e0e0e0;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: #1c1f2b;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0px 10px 30px rgba(0,0,0,0.6);
+            animation: fadeIn 0.6s ease;
+        }
+
+        h2 {
+            text-align: center;
+            color: #00e6e6;
+        }
+
+        h3 {
+            color: #cccccc;
+        }
+
+        input[type="text"] {
+            padding: 8px;
+            width: 60%;
+            border-radius: 5px;
+            border: 1px solid #555;
+            background: #2a2f45;
+            color: #fff;
+        }
+
+        .question {
+            background: #252a3f;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            transition: 0.3s;
+        }
+
+        .question:hover {
+            background: #30365a;
+        }
+
+        button {
+            padding: 12px 25px;
+            background: linear-gradient(45deg, #00e6e6, #0072ff);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 10px #00e6e6;
+        }
+
+        button:disabled {
+            background: gray;
+            cursor: not-allowed;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .correct {
+            color: #00ff99;
+            font-weight: bold;
+        }
+
+        .wrong {
+            color: #ff4d4d;
+            font-weight: bold;
+        }
+
+        @keyframes fadeIn {
+            from {opacity: 0; transform: translateY(20px);}
+            to {opacity: 1; transform: translateY(0);}
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container" id="quizPage">
+    <h2>Artificial Intelligence Quiz</h2>
+
+    <h3>Enter Your Details</h3>
+    Name: <input type="text" id="name" oninput="validateForm()"><br><br>
+    Enrollment ID: <input type="text" id="roll" oninput="validateForm()"><br><br>
+    Course Name: <input type="text" id="course" oninput="validateForm()"><br><br>
+
+    <div id="questions"></div>
+
+    <button id="submitBtn" onclick="submitQuiz()" disabled>Submit</button>
+</div>
+
+<div class="container hidden" id="resultPage">
+    <h2>Result</h2>
+
+    <p id="studentDetails"></p>
+    <h3 id="score"></h3>
+
+    <div id="answers"></div>
+</div>
+
+<script>
+const quizData = [
+{
+question: "1. What does AI stand for?",
+options: ["A) Automated Intelligence","B) Artificial Intelligence","C) Advanced Internet","D) Algorithmic Interface"],
+answer: 1
+},
+{
+question: "2. Which of the following is a subset of AI?",
+options: ["A) Machine Learning","B) Networking","C) Operating System","D) Compiler Design"],
+answer: 0
+},
+{
+question: "3. Which language is most commonly used in AI development?",
+options: ["A) C","B) Java","C) Python","D) HTML"],
+answer: 2
+},
+{
+question: "4. Which AI technique is used for decision-making and problem-solving?",
+options: ["A) Sorting","B) Searching","C) Parsing","D) Compiling"],
+answer: 1
+},
+{
+question: "5. What is the main goal of AI?",
+options: ["A) Replace humans completely","B) Make machines intelligent","C) Increase hardware speed","D) Reduce electricity usage"],
+answer: 1
+},
+{
+question: "6. Which of the following is an example of AI?",
+options: ["A) Calculator","B) Chatbot","C) Keyboard","D) Printer"],
+answer: 1
+},
+{
+question: "7. What is Machine Learning?",
+options: ["A) Programming without code","B) Learning from data","C) Hardware design","D) Network security"],
+answer: 1
+},
+{
+question: "8. Which of the following is NOT an AI application?",
+options: ["A) Self-driving cars","B) Voice assistants","C) Email filtering","D) Basic calculator"],
+answer: 3
+},
+{
+question: "9. What is NLP in AI?",
+options: ["A) Natural Language Processing","B) Neural Learning Process","C) Network Layer Protocol","D) Numerical Logic Programming"],
+answer: 0
+},
+{
+question: "10. Which type of AI can perform any intellectual task that a human can?",
+options: ["A) Narrow AI","B) General AI","C) Weak AI","D) Limited AI"],
+answer: 1
+}
+];
+
+const questionsDiv = document.getElementById("questions");
+
+quizData.forEach((q, index) => {
+    let div = document.createElement("div");
+    div.classList.add("question");
+
+    div.innerHTML = `<p><b>${q.question}</b> <span style="color:#00e6e6;">(1 Point)</span></p>` +
+        q.options.map((opt, i) =>
+            `<input type="radio" name="q${index}" value="${i}" onchange="validateForm()"> ${opt}<br>`
+        ).join("");
+
+    questionsDiv.appendChild(div);
+});
+
+function validateForm() {
+    let name = document.getElementById("name").value.trim();
+    let roll = document.getElementById("roll").value.trim();
+    let course = document.getElementById("course").value.trim();
+    let allAnswered = true;
+
+    quizData.forEach((q, index) => {
+        if (!document.querySelector(`input[name="q${index}"]:checked`)) {
+            allAnswered = false;
+        }
+    });
+
+    document.getElementById("submitBtn").disabled = !(name && roll && course && allAnswered);
+}
+
+function submitQuiz() {
+    let score = 0;
+    let resultHTML = "";
+
+    quizData.forEach((q, index) => {
+        let selected = document.querySelector(`input[name="q${index}"]:checked`);
+        let selectedIndex = parseInt(selected.value);
+        let correctIndex = q.answer;
+
+        let selectedText = q.options[selectedIndex];
+        let correctText = q.options[correctIndex];
+
+        if (selectedIndex === correctIndex) {
+            score++;
+            resultHTML += `
+                <div class="question">
+                    <p class="correct"><b>${q.question} (1 Point)</b></p>
+                    <p>Your Answer: ${selectedText}</p>
+                    <p>Correct Answer: ${correctText}</p>
+                    <p class="correct">✔ Correct</p>
+                </div>
+            `;
+        } else {
+            resultHTML += `
+                <div class="question">
+                    <p class="wrong"><b>${q.question} (1 Point)</b></p>
+                    <p>Your Answer: ${selectedText}</p>
+                    <p>Correct Answer: ${correctText}</p>
+                    <p class="wrong">✘ Wrong</p>
+                </div>
+            `;
+        }
+    });
+
+    document.getElementById("quizPage").classList.add("hidden");
+    document.getElementById("resultPage").classList.remove("hidden");
+
+    let name = document.getElementById("name").value;
+    let roll = document.getElementById("roll").value;
+    let course = document.getElementById("course").value;
+
+    document.getElementById("studentDetails").innerHTML =
+        `<b>Name:</b> ${name}<br>
+         <b>Enrollment ID:</b> ${roll}<br>
+         <b>Course:</b> ${course}`;
+
+    document.getElementById("score").innerText = `Score: ${score}/10`;
+    document.getElementById("answers").innerHTML = resultHTML;
+}
+</script>
+
+</body>
+</html>
